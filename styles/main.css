@@ -463,7 +463,7 @@ button {
   margin-bottom: 2px;
 }
 
-.spec-item span {
+.spec-item > div > span {
   display: block;
   font-size: 11.5px;
   color: var(--text-secondary);

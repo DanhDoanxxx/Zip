@@ -15,7 +15,8 @@ import {
   getMimeType,
   formatHexPreview,
   copyToClipboard,
-  downloadBlob
+  downloadBlob,
+  yieldToMain
 } from './utils.js';
 import { parseZipArchive, extractEntryBytes as rawExtractEntryBytes, looksLikeBinary } from './zip/parser.js';
 import { formatCrc32 } from './zip/crc32.js';
@@ -469,6 +470,8 @@ async function loadZipFile(file) {
       });
     }
     showToast(`${label}: không thể mở tệp`, 'error');
+  } finally {
+    setArchiveLoading(false);
   }
 }
 

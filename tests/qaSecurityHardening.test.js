@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { analyzeArchitecture } from '../src/intelligence/architectureAnalyzer.js';
 import { executeStaticAudit, FindingClassification } from '../src/audit/staticAudit.js';
 import { parseZipArchive } from '../src/zip/parser.js';
-import { buildZip } from './helpers/zipBuilder.js';
+import { buildCustomZip } from './helpers/zipBuilder.js';
 
 test('QA Red-Team #1: Tên tệp độc hại không thể chèn dòng mới hoặc directive vào sơ đồ Mermaid', () => {
   const evilFrom = 'a"] --> Evil["pwn.js';
@@ -50,12 +50,11 @@ test('QA Red-Team #3: Gói ZIP rỗng hợp lệ (0 entry, 22-byte EOCD) đượ
 });
 
 test('QA Red-Team #4: Đường dẫn Zip Slip (../ và đường dẫn tuyệt đối) bị chặn khỏi danh sách entry hợp lệ', () => {
-  const zipBytes = buildZip([
+  const ab = buildCustomZip([
     { name: '../../etc/passwd', content: 'root:x:0:0', method: 0 },
     { name: '/etc/shadow', content: 'secret', method: 0 },
     { name: 'src/safe.js', content: 'export const ok = 1;', method: 0 }
   ]);
-  const ab = zipBytes.buffer.slice(zipBytes.byteOffset, zipBytes.byteOffset + zipBytes.byteLength);
   const parsed = parseZipArchive(ab, 'slip.zip');
 
   assert.equal(parsed.entries.length, 1);
