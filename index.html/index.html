@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZIP Code Inspector &amp; Extractor v2.0</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <a href="#mainWorkspace" class="skip-link">Bỏ qua tới nội dung chính</a>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8v13H3V8"/>
+            <path d="M1 3h22v5H1z"/>
+            <path d="M10 12h4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">ZIP Code Inspector &amp; Extractor <span id="appVersionBadge" class="pill pill-accent" style="margin-left:6px;vertical-align:middle;">v2.0.1</span></span>
+          <span class="brand-sub">Giải nén thuần trình duyệt • Kiểm tra tĩnh • Xuất gói Audit (.md)</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed" class="sr-only" />
+        <button type="button" id="btnLimitsConfig" class="btn btn-sm" title="Cấu hình giới hạn tài nguyên &amp; chống ZIP Bomb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span>Giới hạn RAM</span>
+        </button>
+        <button type="button" id="btnCloseSession" class="btn btn-sm hidden" title="Đóng tệp ZIP và giải phóng bộ nhớ đệm">
+          <span>Đóng phiên</span>
+        </button>
+        <button type="button" id="btnOpenZip" class="btn btn-primary btn-sm hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Nạp tệp .zip mới</span>
+        </button>
+        <button type="button" id="btnThemeToggle" class="btn btn-icon" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng hoặc Tối">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="archiveLoadingBanner" class="loading-banner hidden" role="status" aria-live="polite" aria-busy="true">
+      <span class="spinner-dot" aria-hidden="true"></span>
+      <span id="archiveLoadingText">Đang nạp và kiểm tra tính toàn vẹn tệp ZIP...</span>
+    </div>
+
+    <!-- EMPTY STATE (Before loading a ZIP) -->
+    <main id="emptyStage" class="empty-stage">
+      <div class="drop-card">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Kéo thả tệp .zip vào đây hoặc nhấn để chọn tệp">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <h1>Kéo thả tệp .zip vào đây để kiểm tra &amp; giải nén</h1>
+          <p>Xử lý 100% cục bộ trong trình duyệt — tệp của bạn không bao giờ được tải lên máy chủ.</p>
+          <button type="button" id="btnPickZip" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>Chọn tệp .zip từ máy</span>
+          </button>
+        </div>
+
+        <div id="emptyErrorBox" class="hidden" style="margin-top:14px;"></div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <div>
+              <strong>Bảo vệ Pre-flight tự động</strong>
+              <span>Chặn Zip Slip (<span class="mono">..</span>, đường dẫn tuyệt đối), cảnh báo Zip Bomb (&gt;500 MB hoặc &gt;100:1) và tệp có mật khẩu.</span>
+            </div>
+          </div>
+          <div class="spec-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <div>
+              <strong>Bộ giải nén ZIP thuần JS</strong>
+              <span>Xác thực EOCD, ZIP64, đối chiếu Central Directory &amp; Local File Header, kiểm tra CRC32 sau giải nén và phát hiện chồng lấn dữ liệu.</span>
+            </div>
+          </div>
+          <div class="spec-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <div>
+              <strong>Quét tĩnh nhanh tại chỗ</strong>
+              <span>Phát hiện tệp nặng, <span class="mono">innerHTML</span>, <span class="mono">eval</span>, <span class="mono">fetch</span>, <span class="mono">localStorage</span>, <span class="mono">import</span> tĩnh/động, <span class="mono">TODO/FIXME</span> và nhảy đúng dòng.</span>
+            </div>
+          </div>
+          <div class="spec-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <div>
+              <strong>Xuất gói Audit (.md)</strong>
+              <span>Gộp mã nguồn đã chọn đúng chuẩn <span class="mono">=== FILE: ... ===</span>, hỗ trợ tải về và chia phần theo KB để dán vào khung chat.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- PRE-FLIGHT BANNER (Shown when ZIP is loaded) -->
+    <section id="preflightBanner" class="preflight-banner hidden" aria-label="Tóm tắt kiểm tra an toàn Pre-flight"></section>
+
+    <!-- MAIN WORKBENCH (Shown when ZIP is loaded) -->
+    <div id="workbench" class="workbench hidden">
+      <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- LEFT COLUMN: FILE TREE & SELECTION -->
+      <aside id="sidebar" class="sidebar" aria-label="Cây thư mục và chọn tệp">
+        <div class="sidebar-header">
+          <div class="sidebar-title-row">
+            <span class="sidebar-title">Cây thư mục</span>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" id="btnToggleExpandAll" class="btn btn-ghost btn-xs" title="Mở hoặc đóng tất cả thư mục">Thu gọn hết</button>
+              <button type="button" id="btnCloseDrawer" class="btn btn-ghost btn-xs mobile-close-btn" aria-label="Đóng cây thư mục">Đóng</button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="treeSearch" class="search-input" placeholder="Tìm theo tên hoặc đường dẫn..." autocomplete="off" />
+            <button type="button" id="btnClearTreeSearch" class="search-clear hidden" aria-label="Xóa từ khóa tìm kiếm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="filter-chips" id="extFilterBar" role="group" aria-label="Lọc theo nhóm đuôi tệp">
+            <button type="button" class="chip active" data-ext="all">Tất cả</button>
+            <button type="button" class="chip" data-ext="js">JS/TS</button>
+            <button type="button" class="chip" data-ext="web">HTML/CSS</button>
+            <button type="button" class="chip" data-ext="doc">JSON/MD</button>
+            <button type="button" class="chip" data-ext="other">Khác</button>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <div class="preset-row">
+            <button type="button" id="btnPresetCore" class="btn btn-xs" title="Chọn tệp văn bản/code &le; 80 KB, bỏ ảnh nhị phân">Chọn mã nguồn cốt lõi</button>
+            <button type="button" id="btnPresetAllText" class="btn btn-xs" title="Chọn toàn bộ tệp văn bản hợp lệ">Tất cả văn bản</button>
+            <button type="button" id="btnPresetNone" class="btn btn-xs" title="Bỏ chọn toàn bộ">Bỏ chọn hết</button>
+          </div>
+          <div id="junkToggleRow" class="junk-toggle hidden">
+            <label>
+              <input type="checkbox" id="chkShowJunk" class="tree-check" />
+              <span id="junkToggleLabel">Hiện tệp rác hệ thống (0)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="treeContainer" class="tree-scroll" role="tree" aria-label="Danh sách tệp trong gói ZIP"></div>
+
+        <div class="sidebar-footer">
+          <span id="selectionSummary">Đã chọn 0 tệp</span>
+          <span id="selectionSize" class="mono">0 B</span>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: 3 TABS -->
+      <main id="mainWorkspace" class="main-pane" tabindex="-1">
+        <div class="tabbar">
+          <div class="tabbar-left" role="tablist" aria-label="Chế độ làm việc">
+            <button type="button" id="btnMobileDrawer" class="btn btn-sm mobile-drawer-btn" aria-label="Mở cây thư mục" aria-expanded="false" aria-controls="sidebar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+              <span>Thư mục</span>
+            </button>
+            <button type="button" id="tab-reader" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-reader" tabindex="0" data-tab="reader">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+              <span>Đọc mã nguồn</span>
+            </button>
+            <button type="button" id="tab-audit" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-audit" tabindex="-1" data-tab="audit">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+              <span>Quét tĩnh nhanh</span>
+              <span id="auditTabCount" class="tab-count hidden">0</span>
+            </button>
+            <button type="button" id="tab-export" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export" tabindex="-1" data-tab="export">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Xuất gói Audit (.md)</span>
+              <span id="exportTabCount" class="tab-count">0</span>
+            </button>
+            <button type="button" id="tab-intel" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-intel" tabindex="-1" data-tab="intel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/>
+                <line x1="8.5" y1="7.5" x2="10.8" y2="15.2"/><line x1="15.5" y1="7.5" x2="13.2" y2="15.2"/>
+              </svg>
+              <span>Phân tích kiến trúc</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: READER -->
+        <section id="panel-reader" class="tab-panel" role="tabpanel" aria-labelledby="tab-reader">
+          <div id="readerToolbar" class="reader-toolbar hidden">
+            <div class="reader-file-info">
+              <span id="readerPath" class="reader-path"></span>
+              <span id="readerMeta" class="reader-meta"></span>
+              <span id="readerCrcPill" class="pill pill-success hidden"></span>
+              <span id="readerEncodingPill" class="pill pill-accent hidden"></span>
+            </div>
+            <div class="reader-actions">
+              <button type="button" id="btnToggleSvgMode" class="btn btn-sm hidden">Xem mã nguồn SVG</button>
+              <button type="button" id="btnWrapLines" class="btn btn-sm hidden" title="Ngắt dòng tự động">Ngắt dòng</button>
+              <button type="button" id="btnCopyFile" class="btn btn-sm hidden">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Sao chép</span>
+              </button>
+              <button type="button" id="btnDownloadFile" class="btn btn-sm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Tải tệp</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="findBar" class="find-bar hidden">
+            <div class="search-box find-input-wrap">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="inFileSearch" class="search-input" placeholder="Tìm từ khóa trong tệp đang mở (Enter để nhảy tiếp)..." autocomplete="off" />
+              <button type="button" id="btnClearInFileSearch" class="search-clear hidden" aria-label="Xóa tìm kiếm trong tệp">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <span id="findCount" class="find-count">0 kết quả</span>
+            <button type="button" id="btnFindPrev" class="btn btn-xs" disabled title="Kết quả trước (Shift+Enter)">Trước</button>
+            <button type="button" id="btnFindNext" class="btn btn-xs" disabled title="Kết quả tiếp (Enter)">Tiếp</button>
+          </div>
+
+          <div id="readerBody" class="reader-body">
+            <div class="state-card">
+              <div class="state-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <h3>Chọn một tệp từ cây thư mục</h3>
+              <p>Tệp chỉ được giải nén theo yêu cầu (lazy inflate) khi bạn bấm mở, đảm bảo an toàn và tiết kiệm bộ nhớ.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: STATIC AUDIT -->
+        <section id="panel-audit" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-audit">
+          <div class="panel-scroll">
+            <div class="section-card">
+              <div class="section-head" style="margin-bottom:0;">
+                <div>
+                  <h2 class="section-title">Quét tĩnh nhanh (Static Audit)</h2>
+                  <p style="margin:4px 0 0;font-size:12.5px;color:var(--text-secondary);">
+                    Giải nén các tệp văn bản đang được tích chọn trong bộ nhớ để đo kích thước, số dòng code và dò điểm nóng bảo mật / hiệu năng.
+                  </p>
+                </div>
+                <button type="button" id="btnRunAudit" class="btn btn-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <span id="btnRunAuditText">Chạy quét tĩnh</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="auditProgress" class="progress-wrap hidden" role="status" aria-live="polite">
+              <div class="progress-head" style="align-items:center;gap:8px;">
+                <span id="auditProgressLabel">Đang giải nén và phân tích...</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="auditProgressPct" class="mono">0%</span>
+                  <button type="button" id="btnCancelAudit" class="btn btn-danger btn-xs">Hủy</button>
+                </div>
+              </div>
+              <div class="progress-track"><div id="auditProgressFill" class="progress-fill"></div></div>
+            </div>
+
+            <div id="auditResults" class="hidden" style="display:flex;flex-direction:column;gap:16px;"></div>
+
+            <div id="auditEmpty" class="state-card">
+              <div class="state-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+              </div>
+              <h3>Chưa có kết quả quét tĩnh</h3>
+              <p>Tích chọn các tệp mã nguồn ở cột bên trái (hoặc dùng nút <strong>Chọn mã nguồn cốt lõi</strong>) rồi nhấn <strong>Chạy quét tĩnh</strong>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: EXPORT AUDIT (.MD) -->
+        <section id="panel-export" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-export">
+          <div class="panel-scroll">
+            <div class="section-card">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">Xuất gói Audit (.md)</h2>
+                  <p style="margin:4px 0 0;font-size:12.5px;color:var(--text-secondary);">
+                    Tổng hợp toàn bộ tệp văn bản đang chọn theo định dạng <span class="mono">=== FILE: &lt;path&gt; (&lt;bytes&gt; bytes) ===</span> để tải xuống hoặc dán gửi đi đánh giá.
+                  </p>
+                </div>
+                <button type="button" id="btnBuildExport" class="btn btn-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  <span id="btnBuildExportText">Tạo gói Audit (.md)</span>
+                </button>
+              </div>
+
+              <div class="export-controls">
+                <label class="form-inline">
+                  <span>Chia nhỏ phần để dán chat:</span>
+                  <select id="exportSplitMode" class="select-input">
+                    <option value="0">Không chia (1 tệp duy nhất)</option>
+                    <option value="60">Tối đa 60 KB / phần</option>
+                    <option value="120" selected>Tối đa 120 KB / phần</option>
+                    <option value="250">Tối đa 250 KB / phần</option>
+                    <option value="500">Tối đa 500 KB / phần</option>
+                    <option value="custom">Tùy chỉnh (KB)...</option>
+                  </select>
+                </label>
+                <label id="customSplitWrap" class="form-inline hidden">
+                  <span>Giới hạn KB:</span>
+                  <input type="number" id="exportSplitCustomKb" class="num-input" min="10" max="5000" value="150" />
+                </label>
+                <label class="form-inline" style="cursor:pointer;">
+                  <input type="checkbox" id="exportIncludeTree" class="tree-check" checked />
+                  <span>Kèm mục lục cấu trúc tệp ở đầu gói</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="exportProgress" class="progress-wrap hidden" role="status" aria-live="polite">
+              <div class="progress-head" style="align-items:center;gap:8px;">
+                <span id="exportProgressLabel">Đang tổng hợp mã nguồn...</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="exportProgressPct" class="mono">0%</span>
+                  <button type="button" id="btnCancelExport" class="btn btn-danger btn-xs">Hủy</button>
+                </div>
+              </div>
+              <div class="progress-track"><div id="exportProgressFill" class="progress-fill"></div></div>
+            </div>
+
+            <div id="exportOutput" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+            <div id="exportEmpty" class="state-card">
+              <div class="state-card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </div>
+              <h3>Sẵn sàng tổng hợp gói Audit</h3>
+              <p>Kiểm tra các tệp đã tích chọn bên trái rồi nhấn <strong>Tạo gói Audit (.md)</strong> để xuất tệp hoặc sao chép từng phần.</p>
+            </div>
+          </div>
+        </section>
+        <!-- TAB 4: PROJECT INTELLIGENCE (v2.0) -->
+        <section id="panel-intel" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-intel">
+          <div class="panel-scroll">
+            <div class="section-card">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">Phân tích kiến trúc &amp; chất lượng dự án (v2.0 — Chỉ đọc)</h2>
+                  <p class="section-sub">Phân tích cấu trúc thư mục, đồ thị phụ thuộc tĩnh/động, thành phần cốt lõi, chất lượng mã nguồn và tổng quan bảo mật. Không tự động thay đổi mã nguồn.</p>
+                </div>
+                <button type="button" id="btnRunIntel" class="btn btn-primary">
+                  <span id="btnRunIntelText">Chạy phân tích kiến trúc</span>
+                </button>
+              </div>
+              <div id="intelProgress" class="progress-wrap hidden" role="status" aria-live="polite">
+                <div class="progress-head">
+                  <span id="intelProgressLabel">Đang phân tích...</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span id="intelProgressPct" class="mono">0%</span>
+                    <button type="button" id="btnCancelIntel" class="btn btn-xs btn-danger">Hủy</button>
+                  </div>
+                </div>
+                <div class="progress-track"><div id="intelProgressFill" class="progress-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <div id="intelEmpty" class="state-card">
+              <h3>Chưa chạy phân tích kiến trúc</h3>
+              <p>Nhấn <strong>Chạy phân tích kiến trúc</strong> để tạo báo cáo Project Intelligence (cấu trúc, dependency, sơ đồ Mermaid, chất lượng mã và bảo mật) cho các tệp đã chọn.</p>
+            </div>
+
+            <div id="intelResults" class="hidden"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN DRAG OVERLAY -->
+  <div id="dragOverlay" class="drag-overlay hidden" aria-hidden="true">
+    <div class="drag-overlay-box">
+      <h2 style="margin:0 0 6px;font-size:17px;">Thả tệp .zip để nạp mới</h2>
+      <p style="margin:0;color:var(--text-secondary);font-size:13px;">Phiên làm việc hiện tại sẽ được thay thế bằng tệp ZIP mới.</p>
+    </div>
+  </div>
+
+  <!-- REUSABLE MODAL (Zip Bomb Confirmation / Blocked Entries / Errors) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalCard" class="modal-card" tabindex="-1">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <button type="button" id="btnModalClose" class="btn btn-ghost btn-xs" aria-label="Đóng hộp thoại">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
